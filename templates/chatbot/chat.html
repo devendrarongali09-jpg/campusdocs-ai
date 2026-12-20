@@ -1,0 +1,189 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ask Documents | CampusDocs AI</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<header class="topbar">
+    <a href="/" class="brand">
+        <div class="brand-icon">C</div>
+        <div>
+            <strong>CampusDocs AI</strong>
+            <span>DOCUMENT INTELLIGENCE</span>
+        </div>
+    </a>
+
+    <a href="/documents/" class="back-link">My documents</a>
+</header>
+
+<main class="container chat-workspace">
+
+    <section class="workspace-heading">
+        <div class="eyebrow">DOCUMENT QUESTION ANSWERING</div>
+        <h1>Ask your <span>documents.</span></h1>
+        <p>
+            Search information contained in your uploaded college
+            documents and inspect the matching source passages.
+        </p>
+    </section>
+
+    <section class="chat-panel">
+
+<div class="chat-panel-header">
+    <div class="chat-avatar">✧</div>
+
+    <div>
+        <strong>CampusDocs Assistant</strong>
+
+        {% if mode == "sarvam" %}
+            <p>Powered by Sarvam AI · Live RAG</p>
+        {% else %}
+            <p>Offline document retrieval mode</p>
+        {% endif %}
+    </div>
+
+    {% if mode == "sarvam" %}
+        <span class="mode-indicator">LIVE SARVAM AI</span>
+    {% else %}
+        <span class="mode-indicator">LOCAL MODE</span>
+    {% endif %}
+</div>
+
+
+        <form method="POST" class="question-form">
+            {% csrf_token %}
+
+            <label for="question">What would you like to know?</label>
+
+            <textarea
+                id="question"
+                name="question"
+                rows="3"
+                maxlength="500"
+                placeholder="Example: What time does the campus library close?"
+                required
+            >{{ question }}</textarea>
+
+            <div class="question-actions">
+                <span>Ask a question using your uploaded documents.</span>
+                <button type="submit" class="primary-button">
+                    Search documents →
+                </button>
+            </div>
+        </form>
+
+        {% if error %}
+            <div class="retrieval-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+{% if answer %}
+    <section class="ai-answer-panel">
+
+        <div class="eyebrow">AI-GENERATED ANSWER</div>
+
+        <h2>CampusDocs AI says</h2>
+
+        <p class="ai-answer-text">
+            {{ answer }}
+        </p>
+
+        <div class="answer-source-note">
+            Answer generated using retrieved document context.
+            See the source passages below.
+        </div>
+
+    </section>
+{% endif %}
+
+
+        {% if matches %}
+
+            <section class="results-section">
+
+                <div class="results-heading">
+                    <div class="eyebrow">RETRIEVAL RESULTS</div>
+                    <h2>Relevant source passages</h2>
+
+<p>
+    {% if answer %}
+        Source passages used to generate the AI answer.
+    {% else %}
+        These are excerpts retrieved from your indexed documents,
+        not AI-generated answers.
+    {% endif %}
+</p>
+
+                </div>
+
+                {% for match in matches %}
+
+                    <article class="result-card">
+
+                        <div class="result-card-header">
+                            <strong>{{ match.document_title }}</strong>
+                            <span>Page {{ match.page_number }}</span>
+                        </div>
+
+                        <p class="result-text">{{ match.text }}</p>
+
+                        <div class="result-footer">
+                            <span>Retrieved source passage</span>
+                            <span>
+                                Lexical similarity:
+                                {{ match.similarity|floatformat:3 }}
+                            </span>
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </section>
+
+        {% elif searched and not error %}
+
+            <div class="empty-state">
+                No relevant document passages were found.
+            </div>
+
+        {% endif %}
+
+
+<div class="development-notice">
+
+    {% if mode == "sarvam" %}
+        <strong>Sarvam AI mode</strong>
+        <p>
+            Answers are generated using Sarvam AI and retrieved
+            document information.
+        </p>
+    {% else %}
+        <strong>Offline development mode</strong>
+        <p>
+            Local vector retrieval is active. Sarvam AI answer
+            generation will be enabled after credentials are configured.
+        </p>
+    {% endif %}
+
+</div>
+
+
+    </section>
+
+</main>
+
+<footer>
+    <p>CampusDocs AI © 2026 · Document Intelligence Workspace</p>
+</footer>
+
+</body>
+</html>

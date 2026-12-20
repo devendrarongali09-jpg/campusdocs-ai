@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: campusdocs-ai
+    runtime: python
+    plan: free
+    region: singapore
+
+    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate --noinput"
+
+    startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT"
+
+    healthCheckPath: /
+
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.10
+
+      - key: DJANGO_DEBUG
+        value: "False"
+
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+
+      - key: RAG_MODE
+        value: sarvam
+
+      - key: SARVAM_API_KEY
+        sync: false
+
+      - key: SUPABASE_URL
+        sync: false
+
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+
+      - key: SUPABASE_BUCKET
+        value: campusdocs-documents

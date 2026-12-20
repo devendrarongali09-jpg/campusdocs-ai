@@ -1,0 +1,139 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusDocs AI | Document Intelligence</title>
+    <meta name="description" content="CampusDocs AI is a document-based question-answering assistant powered by RAG and Sarvam AI.">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+    <header class="topbar">
+        <a href="/" class="brand">
+            <div class="brand-icon">C</div>
+            <div>
+                <strong>CampusDocs AI</strong>
+                <span>DOCUMENT INTELLIGENCE</span>
+            </div>
+        </a>
+
+        <div class="top-status">
+            <span class="status-dot"></span>
+            Development environment
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <div class="hero-content">
+                <div class="eyebrow">
+                    <span>✦</span> YOUR DOCUMENT INTELLIGENCE WORKSPACE
+                </div>
+
+                <h1>
+                    Your documents.<br>
+                    <span>Smarter answers.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Turn your documents into a knowledge assistant.
+                    Ask questions and get answers grounded in the
+                    information contained in your documents.
+                </p>
+
+
+<div class="hero-actions">
+
+    <a href="{% url 'documents:list' %}" class="primary-button">
+        Open document workspace →
+    </a>
+
+    <a href="{% url 'chatbot:chat' %}" class="primary-button">
+        Ask your documents →
+    </a>
+
+    <span class="support-text">
+        Built with RAG + Sarvam AI
+    </span>
+
+</div>
+
+
+            <div class="hero-card">
+                <div class="card-top">
+                    <span class="card-icon">✧</span>
+                    <span class="card-label">CAMPUSDOCS WORKSPACE</span>
+                </div>
+
+                <div class="document-illustration">
+                    <div class="doc-icon">▤</div>
+                    <div>
+                        <strong>Your knowledge starts here</strong>
+                        <p>Connect your documents to get started.</p>
+                    </div>
+                </div>
+
+                <div class="feature-tag">
+                    <span>✓</span> Document-based answers
+                </div>
+                <div class="feature-tag">
+                    <span>✓</span> Semantic search
+                </div>
+                <div class="feature-tag">
+                    <span>✓</span> Source references
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="workflow">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">HOW IT WORKS</div>
+                    <h2>From documents to answers</h2>
+                    <p>A structured process that keeps answers connected to your sources.</p>
+                </div>
+            </div>
+
+            <div class="workflow-grid">
+                <article class="workflow-card">
+                    <div class="step-number">01</div>
+                    <div class="workflow-icon">↥</div>
+                    <h3>Upload documents</h3>
+                    <p>Add your knowledge documents to the application for processing.</p>
+                </article>
+
+                <article class="workflow-card">
+                    <div class="step-number">02</div>
+                    <div class="workflow-icon">⌘</div>
+                    <h3>Intelligent retrieval</h3>
+                    <p>Extract, split, embed and search relevant document content.</p>
+                </article>
+
+                <article class="workflow-card">
+                    <div class="step-number">03</div>
+                    <div class="workflow-icon">✧</div>
+                    <h3>AI-powered answers</h3>
+                    <p>Generate answers using Sarvam AI and the retrieved context.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="bottom-note">
+            <div>
+                <strong>Built for trustworthy knowledge discovery.</strong>
+                <p>Answers should be grounded in available document evidence.</p>
+            </div>
+            <span class="technology-label">PYTHON · DJANGO · CHROMADB</span>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>CampusDocs AI © 2026 · Document Intelligence Workspace</p>
+    </footer>
+</body>
+</html>

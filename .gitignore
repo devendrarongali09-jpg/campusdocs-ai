@@ -1,0 +1,42 @@
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Django local database and uploads
+db.sqlite3
+*.sqlite3
+media/
+staticfiles/
+
+# Local vector database
+chroma_db/
+
+# Logs and test files
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE files
+.idea/
+.vscode/
+
+# Operating system
+.DS_Store
+Thumbs.db
+# Local test documents
+sample_handbook.txt
+production_test.txt
+sample.pdf

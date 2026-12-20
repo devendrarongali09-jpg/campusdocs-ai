@@ -1,0 +1,200 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Workspace | CampusDocs AI</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<header class="topbar">
+    <a href="/" class="brand">
+        <div class="brand-icon">C</div>
+        <div>
+            <strong>CampusDocs AI</strong>
+            <span>DOCUMENT INTELLIGENCE</span>
+        </div>
+    </a>
+
+    <a href="/" class="back-link">← Home</a>
+</header>
+
+<main class="container workspace">
+
+    <section class="workspace-heading">
+        <div class="eyebrow">YOUR KNOWLEDGE WORKSPACE</div>
+        <h1>Manage your <span>documents.</span></h1>
+        <p>
+            Upload PDF or TXT documents and prepare them
+            for document-based question answering.
+        </p>
+    </section>
+
+    {% if messages %}
+        <div class="message-list">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <section class="upload-panel">
+
+        <div class="upload-panel-heading">
+            <div class="upload-icon">↑</div>
+            <div>
+                <h2>Upload a document</h2>
+                <p>
+                    Supported formats: PDF and TXT · Maximum size: 10 MB
+                </p>
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <label for="{{ form.file.id_for_label }}" class="file-label">
+                Choose a document
+            </label>
+
+            {{ form.file }}
+
+            {% if form.file.errors %}
+                <div class="form-error">
+                    {{ form.file.errors }}
+                </div>
+            {% endif %}
+
+            <button type="submit" class="primary-button upload-button">
+                Upload and process →
+            </button>
+        </form>
+
+        <div class="processing-note">
+            {% if mode == "sarvam" %}
+                Production mode: files and vectors are stored in Supabase.
+            {% else %}
+                Development mode: local offline indexing.
+            {% endif %}
+        </div>
+
+    </section>
+
+    <section class="document-section">
+
+        <div class="document-section-header">
+            <div>
+                <div class="eyebrow">DOCUMENT LIBRARY</div>
+                <h2>Your uploaded documents</h2>
+            </div>
+
+            <span class="document-count">
+                {{ documents|length }} document(s)
+            </span>
+        </div>
+
+        {% if documents %}
+
+            <div class="document-list">
+
+                {% for document in documents %}
+
+                    <article class="document-item">
+
+                        <div class="document-file-icon">
+
+                            {% if mode == "sarvam" %}
+
+                                {% if document.mime_type == "application/pdf" %}
+                                    PDF
+                                {% else %}
+                                    TXT
+                                {% endif %}
+
+                            {% else %}
+
+                                {% if document.file.name|lower|slice:"-4:" == ".pdf" %}
+                                    PDF
+                                {% else %}
+                                    TXT
+                                {% endif %}
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="document-details">
+
+                            <strong>{{ document.title }}</strong>
+
+                            <p>
+                                Status: {{ document.status|title }}
+                            </p>
+
+                            <p>
+                                Indexed chunks: {{ document.chunk_count }}
+                            </p>
+
+                            {% if mode == "sarvam" %}
+
+                                {% if document.created_at %}
+                                    <p>
+                                        Uploaded: {{ document.created_at }}
+                                    </p>
+                                {% endif %}
+
+                            {% else %}
+
+                                {% if document.uploaded_at %}
+                                    <p>
+                                        Uploaded:
+                                        {{ document.uploaded_at|date:"d M Y, H:i" }}
+                                    </p>
+                                {% endif %}
+
+                            {% endif %}
+
+                            {% if document.error_message %}
+                                <p class="form-error">
+                                    {{ document.error_message }}
+                                </p>
+                            {% endif %}
+
+                        </div>
+
+                        <span class="status {{ document.status }}">
+                            {{ document.status|title }}
+                        </span>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="empty-icon">▤</div>
+                <h3>No documents uploaded yet</h3>
+                <p>Your uploaded documents will appear here.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+<footer>
+    <p>CampusDocs AI © 2026 · Document Intelligence Workspace</p>
+</footer>
+
+</body>
+</html>
