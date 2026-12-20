@@ -25,7 +25,7 @@ def generate_answer(question, retrieved_chunks):
     Sarvam must answer only from those passages.
     """
 
-    api_key = os.getenv("SARVAM_API_KEY")
+    api_key = os.getenv("SARVAM_API_KEY", "").strip()
 
     if not api_key:
         raise SarvamConfigurationError(

@@ -18,7 +18,7 @@ BATCH_SIZE = 32
 def get_embedding_client():
     """Create a Sarvam-compatible embeddings client."""
 
-    api_key = os.getenv("SARVAM_API_KEY")
+    api_key = os.getenv("SARVAM_API_KEY", "").strip()
 
     if not api_key:
         raise RuntimeError(
