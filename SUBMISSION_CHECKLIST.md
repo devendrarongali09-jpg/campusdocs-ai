@@ -9,15 +9,18 @@
 
 ## Screenshots to include
 
-- [ ] Homepage on local machine
-- [ ] Document upload page on local machine
-- [ ] Local chat: a document-grounded answer
-- [ ] Local chat: an unsupported question refusal
-- [ ] Render service showing Live status and deployed commit
-- [ ] Production document list showing a processed PDF/TXT and chunk count
-- [ ] Production chat answer with source passage visible
-- [ ] Production unsupported-question refusal
-- [ ] Production persistence test after service restart
+## Screenshots included in evidence
+
+- [x] 01 Homepage
+- [x] 02 Document upload interface
+- [x] 03 Processed documents list
+- [x] 04 Grounded RAG answer
+- [x] 05 Retrieved source passages
+- [x] 06 Unsupported-question refusal
+- [x] 07 Invalid-file rejection
+- [x] 08 Automated tests (32 passed)
+- [x] 09 Render deployment
+- [x] 10 Local homepage
 
 ## Assignment-required tests
 

@@ -208,14 +208,12 @@ After deployment, verify the service is Live and test the public application. Re
 
 ## Verification and test evidence
 
-The following tests and checks were completed:
-
 | Test | Result |
 |---|---|
 | Django system check | Passed |
 | Automated tests | 32 passed |
-| Production document question | Correct 8 PM answer |
-| Unsupported question | Insufficient-information response |
+| Production grounded question | Correct 8 PM answer |
+| Unsupported question | Refused |
 | Invalid CSV upload | Rejected with clear error |
 | Production TXT upload | Processed and indexed |
 | Retrieval after Render restart | Passed |
@@ -224,22 +222,7 @@ The following tests and checks were completed:
 
 ### Screenshots
 
-Ten screenshots are included in `evidence/screenshots/`.
-
-They demonstrate the homepage, document upload, processed documents, grounded answer, retrieved sources, unsupported-question refusal, invalid-file rejection, automated tests, Render deployment, and local homepage.
-
-## Screenshots included in evidence
-
-- [x] 01 Homepage
-- [x] 02 Document upload interface
-- [x] 03 Processed documents list
-- [x] 04 Grounded RAG answer
-- [x] 05 Retrieved source passages
-- [x] 06 Unsupported-question refusal
-- [x] 07 Invalid-file rejection
-- [x] 08 Automated tests (32 passed)
-- [x] 09 Render deployment
-- [x] 10 Local homepage
+Ten screenshots are included in `evidence/screenshots/`. They demonstrate the homepage, document upload, processed documents, RAG answers, retrieved sources, error handling, automated tests, deployment, and local homepage.
 
 | Test | Observed result |
 |---|---|
