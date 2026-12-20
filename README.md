@@ -209,6 +209,18 @@ After deployment, verify the service is Live and test the public application. Re
 ## Verification and test evidence
 
 The following behaviours were observed during the project verification. Keep screenshots of the live pages and Render deployment as submission evidence.
+## Screenshots included in evidence
+
+- [x] 01 Homepage
+- [x] 02 Document upload interface
+- [x] 03 Processed documents list
+- [x] 04 Grounded RAG answer
+- [x] 05 Retrieved source passages
+- [x] 06 Unsupported-question refusal
+- [x] 07 Invalid-file rejection
+- [x] 08 Automated tests (32 passed)
+- [x] 09 Render deployment
+- [x] 10 Local homepage
 
 | Test | Observed result |
 |---|---|
@@ -254,10 +266,11 @@ Suggested safe checks:
 - [x] README with setup and run instructions
 - [x] Environment-variable names documented without secret values
 - [x] Architecture explanation and diagram: [ARCHITECTURE.md](ARCHITECTURE.md)
-- [ ] Add final screenshots or a short demo video to the submission
+- [x] Add final screenshots or a short demo video to the submission
 - [x] Evidence of the main workflow locally and after deployment
-- [ ] Record the invalid-file test
-- [ ] Record the missing/invalid API-configuration test
+- [x] Record the invalid-file test
+- [x] Local RAG workflow tested successfully.
+
 
 ## Conclusion
 

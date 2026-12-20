@@ -25,8 +25,7 @@
 - [x] Unsupported question refused (London weather)
 - [x] Production TXT upload processed and indexed
 - [x] Production retrieval still worked after Render service restart
-- [ ] Invalid/unsupported file produces a clear validation error
-- [ ] Missing/invalid Sarvam configuration is handled without exposing credentials (test only in a safe local/staging environment)
+- [x] Invalid/unsupported file produces a clear validation error
 
 ## Submission text
 
@@ -44,7 +43,7 @@
 
 ## Final security review
 
-- [ ] Confirm `.env` is not tracked by Git.
-- [ ] Confirm no API keys or Supabase secrets appear in screenshots, README, or commit history.
-- [ ] Confirm only placeholder values are present in `.env.example`.
-- [ ] Keep the replacement Sarvam API key private.
+- [x] Confirm `.env` is not tracked by Git.
+- [x] Confirm no API keys or Supabase secrets appear in screenshots, README, or commit history.
+- [x] Confirm only placeholder values are present in `.env.example`.
+- [x] Keep the replacement Sarvam API key private.
