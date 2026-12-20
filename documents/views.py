@@ -16,7 +16,35 @@ from rag.services import (
     build_document_chunks,
 )
 
+
 logger = logging.getLogger(__name__)
+
+
+def log_exception_safely(message, exc):
+    """
+    Log exception types without exposing API credentials,
+    authorization headers, or sensitive exception messages.
+    """
+
+    logger.error(
+        "%s Exception type: %s",
+        message,
+        type(exc).__name__,
+    )
+
+    cause = exc.__cause__ or exc.__context__
+    seen = set()
+
+    while cause is not None and id(cause) not in seen:
+        seen.add(id(cause))
+
+        logger.error(
+            "%s Underlying exception type: %s",
+            message,
+            type(cause).__name__,
+        )
+
+        cause = cause.__cause__ or cause.__context__
 
 
 def process_supabase_upload(uploaded_file):
@@ -94,7 +122,7 @@ def process_supabase_upload(uploaded_file):
                     "Stored chunk count does not match."
                 )
 
-            # 7. Mark the document as successfully processed.
+            # 7. Mark document as successfully processed.
             update_document_status(
                 document_id,
                 "processed",
@@ -103,12 +131,14 @@ def process_supabase_upload(uploaded_file):
 
             return stored_count
 
-        except Exception:
-            logger.exception(
-                "Supabase upload/processing failed: %s",
-                filename,
+        except Exception as exc:
+
+            log_exception_safely(
+                "Supabase upload/processing failed.",
+                exc,
             )
 
+            # Mark the document as failed if it was already uploaded.
             if remote_document is not None:
                 try:
                     update_document_status(
@@ -119,9 +149,12 @@ def process_supabase_upload(uploaded_file):
                             "Check server logs."
                         ),
                     )
-                except Exception:
-                    logger.exception(
-                        "Could not update document status."
+
+                except Exception as status_exc:
+
+                    log_exception_safely(
+                        "Could not update document status.",
+                        status_exc,
                     )
 
             raise
@@ -176,10 +209,11 @@ def process_offline_upload(uploaded_file):
 
         return stored_count
 
-    except Exception:
-        logger.exception(
-            "Offline document processing failed: %s",
-            document.title,
+    except Exception as exc:
+
+        log_exception_safely(
+            "Offline document processing failed.",
+            exc,
         )
 
         document.status = "failed"
@@ -198,12 +232,19 @@ def document_list(request):
 
     try:
         mode = get_rag_mode()
-    except Exception:
-        logger.exception("Unable to determine RAG mode.")
+
+    except Exception as exc:
+
+        log_exception_safely(
+            "Unable to determine RAG mode.",
+            exc,
+        )
+
         messages.error(
             request,
             "Application configuration error.",
         )
+
         mode = "offline"
 
     if request.method == "POST":
@@ -219,10 +260,13 @@ def document_list(request):
 
             try:
                 if mode == "sarvam":
+
                     stored_count = process_supabase_upload(
                         uploaded_file
                     )
+
                 else:
+
                     stored_count = process_offline_upload(
                         uploaded_file
                     )
@@ -234,8 +278,13 @@ def document_list(request):
                     f"using {mode} mode.",
                 )
 
-            except Exception:
-                logger.exception("Document upload failed.")
+            except Exception as exc:
+
+                log_exception_safely(
+                    "Document upload failed.",
+                    exc,
+                )
+
                 messages.error(
                     request,
                     "Document processing failed. "
@@ -259,11 +308,16 @@ def document_list(request):
 
         try:
             documents = list_documents()
-        except Exception:
-            logger.exception(
-                "Could not retrieve Supabase documents."
+
+        except Exception as exc:
+
+            log_exception_safely(
+                "Could not retrieve Supabase documents.",
+                exc,
             )
+
             documents = []
+
             messages.error(
                 request,
                 "Unable to load the production document library.",

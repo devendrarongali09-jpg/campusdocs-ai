@@ -125,6 +125,33 @@ def prepare_offline_matches(question, results):
     return matches
 
 
+def log_exception_safely(message, exc):
+    """
+    Log exception types without exposing API credentials,
+    authorization headers, or sensitive exception messages.
+    """
+
+    logger.error(
+        "%s Exception type: %s",
+        message,
+        type(exc).__name__,
+    )
+
+    cause = exc.__cause__ or exc.__context__
+    seen = set()
+
+    while cause is not None and id(cause) not in seen:
+        seen.add(id(cause))
+
+        logger.error(
+            "%s Underlying exception type: %s",
+            message,
+            type(cause).__name__,
+        )
+
+        cause = cause.__cause__ or cause.__context__
+
+
 def chat(request):
     """Document question answering using the selected RAG backend."""
 
@@ -135,10 +162,15 @@ def chat(request):
     searched = False
     mode = "offline"
 
+    # Determine the configured RAG mode.
     try:
         mode = get_rag_mode()
-    except Exception:
-        logger.exception("RAG configuration failed.")
+
+    except Exception as exc:
+        log_exception_safely(
+            "RAG configuration failed.",
+            exc,
+        )
         error = "Application configuration error."
 
     if request.method == "POST" and error is None:
@@ -151,13 +183,15 @@ def chat(request):
             error = "Please enter a question."
 
         elif len(question) > 500:
-            error = "Your question must be 500 characters or fewer."
+            error = (
+                "Your question must be 500 characters or fewer."
+            )
 
         else:
             searched = True
 
             try:
-                # Step 1: Generate the query embedding.
+                # Step 1: Generate query embedding and retrieve chunks.
                 if mode == "sarvam":
 
                     from rag.embeddings import embed_query
@@ -165,45 +199,14 @@ def chat(request):
 
                     query_vector = embed_query(question)
 
-                    # Step 2: Search production Supabase pgvector.
                     results = search_chunks(
                         query_embedding=query_vector,
                         match_count=5,
                     )
 
-                    # Step 3: Prepare and filter source passages.
                     matches = prepare_production_matches(
                         results
                     )
-
-                else:
-
-                 from rag.offline_embeddings import embed_query
-                 from rag.vector_store import search_similar_chunks
-
-                 query_vector = embed_query(question)
-                 results = search_similar_chunks(
-                        query_vector,
-                        n_results=5,
-                        mode="offline",
-                    )
-
-                                # Step 1: Generate the query embedding.
-                if mode == "sarvam":
-
-                    from rag.embeddings import embed_query
-                    from rag.supabase_store import search_chunks
-
-                    query_vector = embed_query(question)
-
-                    # Step 2: Search production Supabase pgvector.
-                    results = search_chunks(
-                        query_embedding=query_vector,
-                        match_count=5,
-                    )
-
-                    # Step 3: Prepare production passages.
-                    matches = prepare_production_matches(results)
 
                 else:
 
@@ -218,14 +221,12 @@ def chat(request):
                         mode="offline",
                     )
 
-                    # Prepare offline passages only.
                     matches = prepare_offline_matches(
                         question,
                         results,
                     )
 
-                # Step 4: Generate an answer only when
-                # sufficiently relevant document context exists.
+                # Step 2: Refuse when no relevant context is found.
                 if not matches:
 
                     error = (
@@ -233,6 +234,7 @@ def chat(request):
                         "information in your uploaded documents."
                     )
 
+                # Step 3: Generate answer using Sarvam AI.
                 elif mode == "sarvam":
 
                     from rag.generation import generate_answer
@@ -243,43 +245,11 @@ def chat(request):
                     )
 
             except Exception as exc:
-                # Never log exception messages because they may contain
-                # authorization headers or API credentials.
-                logger.error(
-                    "CampusDocs question answering failed. "
-                    "Exception type: %s",
-                    type(exc).__name__,
+
+                log_exception_safely(
+                    "CampusDocs question answering failed.",
+                    exc,
                 )
-
-                cause = exc.__cause__ or exc.__context__
-                seen = set()
-
-                while cause is not None and id(cause) not in seen:
-                    seen.add(id(cause))
-
-                    # Log only the exception class, never its message.
-                    logger.error(
-                        "RAG underlying exception type: %s",
-                        type(cause).__name__,
-                    )
-
-                    cause = cause.__cause__ or cause.__context__
-
-                error = (
-                    "Question answering encountered an error. "
-                    "Please try again or check the server logs."
-                )
-
-                while cause is not None and id(cause) not in seen:
-                    seen.add(id(cause))
-
-                    logger.error(
-                        "RAG underlying exception: %s: %s",
-                        type(cause).__name__,
-                        str(cause),
-                    )
-
-                    cause = cause.__cause__ or cause.__context__
 
                 error = (
                     "Question answering encountered an error. "
