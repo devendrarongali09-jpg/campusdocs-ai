@@ -47,11 +47,11 @@ def log_exception_safely(message, exc):
         cause = cause.__cause__ or cause.__context__
 
 
+
 def process_supabase_upload(uploaded_file):
     """
-    Temporarily save an uploaded file, copy it to private
-    Supabase Storage, and index it using Sarvam embeddings.
-    No permanent Render-local file is required.
+    Upload the original document to Supabase and index it
+    using Sarvam embeddings, with safe stage-specific logging.
     """
 
     from rag.embeddings import embed_documents
@@ -64,20 +64,25 @@ def process_supabase_upload(uploaded_file):
 
     filename = Path(uploaded_file.name).name
     remote_document = None
+    stage = "creating temporary workspace"
 
-    with tempfile.TemporaryDirectory(
-        prefix="campusdocs_"
-    ) as temporary_directory:
+    try:
+        with tempfile.TemporaryDirectory(
+            prefix="campusdocs_"
+        ) as temporary_directory:
 
-        local_path = Path(temporary_directory) / filename
+            local_path = Path(temporary_directory) / filename
 
-        # Temporarily save the Django upload for extraction.
-        with local_path.open("wb") as destination:
-            for file_chunk in uploaded_file.chunks():
-                destination.write(file_chunk)
+            # Stage 1: Temporarily save the uploaded file.
+            stage = "writing temporary upload"
 
-        try:
-            # 1. Upload original file to private Supabase Storage.
+            with local_path.open("wb") as destination:
+                for file_chunk in uploaded_file.chunks():
+                    destination.write(file_chunk)
+
+            # Stage 2: Upload original document.
+            stage = "uploading original file to Supabase Storage"
+
             remote_document = upload_document(
                 local_path,
                 title=filename,
@@ -85,18 +90,24 @@ def process_supabase_upload(uploaded_file):
 
             document_id = remote_document["id"]
 
-            # 2. Update processing status.
+            # Stage 3: Update document status.
+            stage = "setting document status to processing"
+
             update_document_status(
                 document_id,
                 "processing",
             )
 
-            # 3. Extract text.
+            # Stage 4: Extract document text.
+            stage = "extracting document text"
+
             pages = extract_document_pages(
                 str(local_path)
             )
 
-            # 4. Generate chunks.
+            # Stage 5: Create text chunks.
+            stage = "creating document chunks"
+
             chunks = build_document_chunks(pages)
 
             if not chunks:
@@ -104,13 +115,17 @@ def process_supabase_upload(uploaded_file):
                     "No readable document chunks were generated."
                 )
 
-            # 5. Generate genuine Sarvam embeddings.
+            # Stage 6: Generate Sarvam embeddings.
+            stage = "generating Sarvam embeddings"
+
             embeddings = embed_documents(
                 chunks,
                 document_title=filename,
             )
 
-            # 6. Store text and vectors in Supabase pgvector.
+            # Stage 7: Store text and vectors.
+            stage = "storing chunks and vectors in Supabase"
+
             stored_count = store_chunks(
                 document_id,
                 chunks,
@@ -122,7 +137,9 @@ def process_supabase_upload(uploaded_file):
                     "Stored chunk count does not match."
                 )
 
-            # 7. Mark document as successfully processed.
+            # Stage 8: Mark document as processed.
+            stage = "marking document as processed"
+
             update_document_status(
                 document_id,
                 "processed",
@@ -131,33 +148,32 @@ def process_supabase_upload(uploaded_file):
 
             return stored_count
 
-        except Exception as exc:
+    except Exception as exc:
 
-            log_exception_safely(
-                "Supabase upload/processing failed.",
-                exc,
-            )
+        # Log only the failed stage and exception type.
+        log_exception_safely(
+            f"Supabase processing failed at stage: {stage}.",
+            exc,
+        )
 
-            # Mark the document as failed if it was already uploaded.
-            if remote_document is not None:
-                try:
-                    update_document_status(
-                        remote_document["id"],
-                        "failed",
-                        error_message=(
-                            "Document processing failed. "
-                            "Check server logs."
-                        ),
-                    )
+        if remote_document is not None:
+            try:
+                update_document_status(
+                    remote_document["id"],
+                    "failed",
+                    error_message=(
+                        "Document processing failed. "
+                        "Check server logs."
+                    ),
+                )
 
-                except Exception as status_exc:
+            except Exception as status_exc:
+                log_exception_safely(
+                    "Could not update document status.",
+                    status_exc,
+                )
 
-                    log_exception_safely(
-                        "Could not update document status.",
-                        status_exc,
-                    )
-
-            raise
+        raise
 
 
 def process_offline_upload(uploaded_file):
