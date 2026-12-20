@@ -208,7 +208,26 @@ After deployment, verify the service is Live and test the public application. Re
 
 ## Verification and test evidence
 
-The following behaviours were observed during the project verification. Keep screenshots of the live pages and Render deployment as submission evidence.
+The following tests and checks were completed:
+
+| Test | Result |
+|---|---|
+| Django system check | Passed |
+| Automated tests | 32 passed |
+| Production document question | Correct 8 PM answer |
+| Unsupported question | Insufficient-information response |
+| Invalid CSV upload | Rejected with clear error |
+| Production TXT upload | Processed and indexed |
+| Retrieval after Render restart | Passed |
+| Render deployment | Live |
+| Local homepage | Verified |
+
+### Screenshots
+
+Ten screenshots are included in `evidence/screenshots/`.
+
+They demonstrate the homepage, document upload, processed documents, grounded answer, retrieved sources, unsupported-question refusal, invalid-file rejection, automated tests, Render deployment, and local homepage.
+
 ## Screenshots included in evidence
 
 - [x] 01 Homepage
