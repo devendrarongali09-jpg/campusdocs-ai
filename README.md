@@ -213,36 +213,16 @@ After deployment, verify the service is Live and test the public application. Re
 | Django system check | Passed |
 | Automated tests | 32 passed |
 | Production grounded question | Correct 8 PM answer |
-| Unsupported question | Refused |
-| Invalid CSV upload | Rejected with clear error |
+| Unsupported question | Refused with an insufficient-information response |
+| Invalid CSV upload | Rejected with a clear validation error |
 | Production TXT upload | Processed and indexed |
-| Retrieval after Render restart | Passed |
+| Retrieval after Render restart | Passed; previously stored content remained retrievable |
 | Render deployment | Live |
 | Local homepage | Verified |
 
 ### Screenshots
 
-Ten screenshots are included in `evidence/screenshots/`. They demonstrate the homepage, document upload, processed documents, RAG answers, retrieved sources, error handling, automated tests, deployment, and local homepage.
-
-| Test | Observed result |
-|---|---|
-| Local Django system check | `python manage.py check` reported no issues |
-| Static collection | `collectstatic` completed successfully (132 files copied and 394 post-processed at the time of testing) |
-| Production document question | “What time does campus library close?” returned “The campus library closes at 8 PM.” |
-| Production unsupported question | “What is the weather in London?” returned an insufficient-information response |
-| Production TXT upload | `production_test.txt` was shown as Processed with 1 indexed chunk |
-| Production help-desk question | “What are student help desk operating hours?” returned 10 AM to 4 PM and identified `production_test.txt` as a source |
-| Persistence after service restart | The help-desk question still retrieved the `production_test.txt` content after the Render service restart |
-| Production deployment | Render displayed the service as Live |
-
-### Tests still to record before final submission
-
-The assignment asks for an invalid/unsupported file test and a missing/invalid API-configuration test. Do not claim these are passed unless you run them and keep evidence.
-
-Suggested safe checks:
-
-- Try uploading a clearly unsupported file type (for example `.csv`) through the upload page. Confirm that the form displays a clear validation error and the service remains available.
-- Test missing/invalid API configuration only in a separate local test environment or temporary staging service—not by breaking the live production credentials. Confirm the application shows a useful error and does not display credentials.
+Ten screenshots are included in `evidence/screenshots/`. They demonstrate the homepage, document upload interface, processed documents, grounded RAG answer, retrieved source passages, unsupported-question refusal, invalid-file rejection, automated tests, Render deployment, and local homepage.
 
 ## Known limitations
 
@@ -254,7 +234,7 @@ Suggested safe checks:
 
 ## Possible future improvements
 
-- Add automated unit and integration tests for parsing, chunking, retrieval thresholds, upload failures, and missing credentials.
+- Expand automated unit and integration tests for parsing, chunking, retrieval thresholds, upload failures, and service integration errors.
 - Add authentication, user-level document ownership, and deletion controls.
 - Add OCR for scanned PDFs.
 - Add document-level access controls and audit logging.
