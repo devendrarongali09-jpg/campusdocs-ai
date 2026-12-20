@@ -243,13 +243,32 @@ def chat(request):
                     )
 
             except Exception as exc:
-                logger.exception(
-                    "CampusDocs question answering failed."
+                # Never log exception messages because they may contain
+                # authorization headers or API credentials.
+                logger.error(
+                    "CampusDocs question answering failed. "
+                    "Exception type: %s",
+                    type(exc).__name__,
                 )
 
-                # Log the original underlying connection error.
                 cause = exc.__cause__ or exc.__context__
                 seen = set()
+
+                while cause is not None and id(cause) not in seen:
+                    seen.add(id(cause))
+
+                    # Log only the exception class, never its message.
+                    logger.error(
+                        "RAG underlying exception type: %s",
+                        type(cause).__name__,
+                    )
+
+                    cause = cause.__cause__ or cause.__context__
+
+                error = (
+                    "Question answering encountered an error. "
+                    "Please try again or check the server logs."
+                )
 
                 while cause is not None and id(cause) not in seen:
                     seen.add(id(cause))
