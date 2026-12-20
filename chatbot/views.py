@@ -242,10 +242,25 @@ def chat(request):
                         matches,
                     )
 
-            except Exception:
+            except Exception as exc:
                 logger.exception(
                     "CampusDocs question answering failed."
                 )
+
+                # Log the original underlying connection error.
+                cause = exc.__cause__ or exc.__context__
+                seen = set()
+
+                while cause is not None and id(cause) not in seen:
+                    seen.add(id(cause))
+
+                    logger.error(
+                        "RAG underlying exception: %s: %s",
+                        type(cause).__name__,
+                        str(cause),
+                    )
+
+                    cause = cause.__cause__ or cause.__context__
 
                 error = (
                     "Question answering encountered an error. "
