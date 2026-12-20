@@ -188,7 +188,38 @@ def chat(request):
                         mode="offline",
                     )
 
-                matches = prepare_offline_matches(
+                                # Step 1: Generate the query embedding.
+                if mode == "sarvam":
+
+                    from rag.embeddings import embed_query
+                    from rag.supabase_store import search_chunks
+
+                    query_vector = embed_query(question)
+
+                    # Step 2: Search production Supabase pgvector.
+                    results = search_chunks(
+                        query_embedding=query_vector,
+                        match_count=5,
+                    )
+
+                    # Step 3: Prepare production passages.
+                    matches = prepare_production_matches(results)
+
+                else:
+
+                    from rag.offline_embeddings import embed_query
+                    from rag.vector_store import search_similar_chunks
+
+                    query_vector = embed_query(question)
+
+                    results = search_similar_chunks(
+                        query_vector,
+                        n_results=5,
+                        mode="offline",
+                    )
+
+                    # Prepare offline passages only.
+                    matches = prepare_offline_matches(
                         question,
                         results,
                     )
