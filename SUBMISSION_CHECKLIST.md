@@ -7,8 +7,6 @@
 - Documents: https://campusdocs-ai.onrender.com/documents/
 - Chat: https://campusdocs-ai.onrender.com/chat/
 
-## Screenshots to include
-
 ## Screenshots included in evidence
 
 - [x] 01 Homepage
